@@ -1,0 +1,97 @@
+Build a React + TailwindCSS frontend for a Technical Interview Assistant.
+
+Authentication
+
+Implement custom authentication (do not use Replit Auth).
+
+Signup: email, username, password, OTP validation.
+
+Signin: username/email + password.
+
+On successful login, redirect user to Dashboard.
+
+Dashboard (Home)
+
+Show welcome message with user’s name.
+
+Button: “Start Technical Interview” → navigates to interview session.
+
+Display last 3 interview attempts summary (score, date).
+
+Interview Session Page
+
+Fetch questions from backend API:
+
+GET api/connect/questions
+Response:
+{
+  "questions": [
+    { "id": 1, "text": "What is the difference between supervised and unsupervised learning?" },
+    { "id": 2, "text": "Explain how a hash table works." },
+    { "id": 3, "text": "What is overfitting in machine learning?" }
+  ]
+}
+
+
+Display one question at a time.
+
+User answers via:
+
+Voice Input (microphone → speech-to-text shown in textbox).
+
+Text Input (manual typing).
+
+Controls: Next Question, End Session.
+
+Show progress tracker (e.g., Question 2/3).
+
+Feedback Page
+
+Fetch feedback from backend API:
+
+POST api/connect/feedback
+Response:
+{
+  "overallScore": 78,
+  "feedback": [
+    { "criteria": "Relevance", "score": 80, "tip": "Stay more focused on key terms." },
+    { "criteria": "Clarity", "score": 70, "tip": "Structure your answers better." },
+    { "criteria": "Confidence", "score": 85, "tip": "Good tone, keep practicing." }
+  ]
+}
+
+
+Display results in cards and progress bars.
+
+Show improvement tips below each metric.
+
+Progress Tracker (Analytics)
+
+Fetch history from backend API:
+
+GET api/connect/progress
+Response:
+{
+  "sessions": [
+    { "date": "2025-09-01", "score": 72 },
+    { "date": "2025-09-05", "score": 80 },
+    { "date": "2025-09-12", "score": 78 }
+  ],
+  "strengths": ["Technical Knowledge", "Confidence"],
+  "weaknesses": ["Clarity", "Time Management"]
+}
+
+
+Show line chart for scores over time.
+
+Display strengths & weaknesses in separate sections.
+
+Design & UX
+
+Use React + TailwindCSS with a clean, modern look.
+
+Responsive layout for desktop & mobile.
+
+Navigation bar with links: Dashboard | Interview | Progress | Logout.
+
+Include dark/light theme toggle.
