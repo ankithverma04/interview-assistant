@@ -26,7 +26,6 @@ export default function LandingPage() {
           </Link>
         </div>
       </nav>
-
       {/* Hero Section */}
       <div className="relative overflow-hidden py-24 sm:py-32">
         <div className="mx-auto max-w-7xl px-6 lg:px-8">
@@ -35,10 +34,7 @@ export default function LandingPage() {
               Master Your{" "}
               <span className="text-primary">Tech Interviews</span>
             </h1>
-            <p className="mt-6 text-lg leading-8 text-muted-foreground">
-              Practice with AI-powered mock interviews that adapt to your skill level. 
-              Get instant feedback, track your progress, and land your dream tech job.
-            </p>
+            <p className="mt-6 text-lg leading-8 text-muted-foreground">Practice with AI-powered mock interviews that adapt to your skill level. Get feedback, track your progress, and land your dream tech job.</p>
             <div className="mt-10 flex items-center justify-center gap-x-6">
               <Link href="/auth">
                 <Button size="lg" className="bg-primary text-primary-foreground hover:bg-primary/90" data-testid="button-start-practicing">
@@ -53,7 +49,6 @@ export default function LandingPage() {
           </div>
         </div>
       </div>
-
       {/* Features Section */}
       <div className="py-24 sm:py-32">
         <div className="mx-auto max-w-7xl px-6 lg:px-8">
@@ -130,7 +125,6 @@ export default function LandingPage() {
           </div>
         </div>
       </div>
-
       {/* CTA Section */}
       <div className="bg-primary py-24 sm:py-32">
         <div className="mx-auto max-w-7xl px-6 lg:px-8">
@@ -157,7 +151,6 @@ export default function LandingPage() {
           </div>
         </div>
       </div>
-
       {/* Footer */}
       <footer className="bg-muted/30">
         <div className="mx-auto max-w-7xl px-6 py-12 lg:px-8">
