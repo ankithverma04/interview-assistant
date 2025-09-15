@@ -25,7 +25,7 @@ export default function AuthPage() {
   const signInForm = useForm<LoginData>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
-      username: "",
+      email: "",
       password: "",
     },
   });
@@ -285,16 +285,16 @@ export default function AuthPage() {
                 <form onSubmit={signInForm.handleSubmit(onSignIn)} className="space-y-6">
                   <FormField
                     control={signInForm.control}
-                    name="username"
+                    name="email"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Username or Email</FormLabel>
+                        <FormLabel>Email</FormLabel>
                         <FormControl>
                           <Input 
-                            type="text" 
-                            placeholder="johndoe or you@example.com" 
+                            type="email" 
+                            placeholder="you@example.com" 
                             {...field}
-                            data-testid="input-username-email"
+                            data-testid="input-email"
                           />
                         </FormControl>
                         <FormMessage />
