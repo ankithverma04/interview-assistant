@@ -26,7 +26,7 @@ export function Navigation() {
           <div className="flex items-center">
             <div className="flex-shrink-0 flex items-center">
               <Brain className="text-primary h-8 w-8 mr-3" />
-              <span className="text-xl font-bold text-foreground">TechInterview AI</span>
+              <span className="text-xl font-bold text-foreground">Interview Assistant</span>
             </div>
             <div className="hidden md:ml-10 md:flex md:space-x-8">
               <Link href="/">
