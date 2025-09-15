@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { useLocation } from "wouter";
+import { useLocation, useParams } from "wouter";
 import { Navigation } from "@/components/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -7,15 +7,9 @@ import { Progress } from "@/components/ui/progress";
 import { Trophy, Target, CheckCircle, TrendingUp, RotateCcw, BarChart3, Home, Lightbulb } from "lucide-react";
 import { api } from "@/lib/api";
 
-interface FeedbackPageProps {
-  params: {
-    sessionId: string;
-  };
-}
-
-export default function FeedbackPage({ params }: FeedbackPageProps) {
+export default function FeedbackPage() {
   const [, setLocation] = useLocation();
-  const { sessionId } = params;
+  const { sessionId } = useParams<{ sessionId: string }>();
 
   const { data: feedbackData, isLoading } = useQuery({
     queryKey: ["/api/connect/feedback", sessionId],
