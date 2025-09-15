@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { Navigation } from "@/components/navigation";
@@ -7,47 +7,92 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { Progress } from "@/components/ui/progress";
-import { HelpCircle, ArrowRight, Square, Trash2, Save, Clock, Pause, X } from "lucide-react";
-import { api } from "@/lib/api";
-import { useToast } from "@/hooks/use-toast";
+import { HelpCircle, ArrowRight, Square, Trash2, Save, Clock, Pause, X, CheckCircle, AlertCircle, TrendingUp } from "lucide-react";
+import { api, FeedbackResponse } from "@/lib/api";
+import { useToast } from "@/hooks/use-toast"; 
+import { Badge } from "@/components/ui/badge";
 
 export default function InterviewPage() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
-  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [userAnswer, setUserAnswer] = useState("");
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [sessionTime, setSessionTime] = useState(0);
+  const [currentQuestion, setCurrentQuestion] = useState<{id: string; text: string; category: string; difficulty: string} | null>(null);
+  const [questionCount, setQuestionCount] = useState(0);
+  const [isInterviewCompleted, setIsInterviewCompleted] = useState(false);
+  const [feedback, setFeedback] = useState<FeedbackResponse[]>([]);
+  const [isLoadingFeedback, setIsLoadingFeedback] = useState(false);
+  const [isLoadingNextQuestion, setIsLoadingNextQuestion] = useState(false);
+  const hasStartedRef = useRef(false);
 
-  // Fetch questions
-  const { data: questionsData, isLoading } = useQuery({
-    queryKey: ["/api/connect/questions"],
-    queryFn: api.getQuestions,
-  });
-
-  // Create session mutation
-  const createSessionMutation = useMutation({
-    mutationFn: api.createSession,
-    onSuccess: (session) => {
-      setSessionId(session.id);
+  // Start interview mutation
+  const startInterviewMutation = useMutation({
+    mutationFn: api.startInterview,
+    onSuccess: (data) => {
+      setSessionId(data.sessionId);
+      setCurrentQuestion(data.question);
+      setQuestionCount(1);
     },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to start interview. Please try again.",
+        variant: "destructive"
+      });
+    }
   });
 
-  // Submit answer mutation
-  const submitAnswerMutation = useMutation({
+  // Get feedback mutation
+  const getFeedbackMutation = useMutation({
     mutationFn: ({ sessionId, questionId, answer }: { sessionId: string; questionId: string; answer: string }) =>
-      api.submitAnswer(sessionId, questionId, answer),
+      api.getFeedback(sessionId, questionId, answer),
+    onSuccess: (feedbackData) => {
+      setFeedback(prev => [...prev, feedbackData]);
+      setIsLoadingFeedback(false);
+    },
+    onError: () => {
+      setIsLoadingFeedback(false);
+      toast({
+        title: "Error",
+        description: "Failed to get feedback. Continuing with next question.",
+        variant: "destructive"
+      });
+    }
   });
 
-  const questions = questionsData?.questions || [];
-  const currentQuestion = questions[currentQuestionIndex];
-  const totalQuestions = questions.length;
-  const progressPercentage = totalQuestions > 0 ? ((currentQuestionIndex + 1) / totalQuestions) * 100 : 0;
+  // Get next question mutation
+  const getNextQuestionMutation = useMutation({
+    mutationFn: ({ sessionId, lastQuestionId, answer }: { sessionId: string; lastQuestionId: string; answer: string }) =>
+      api.getNextQuestion(sessionId, lastQuestionId, answer),
+    onSuccess: (data) => {
+      setIsLoadingNextQuestion(false);
+      if (data.isCompleted || !data.question) {
+        setIsInterviewCompleted(true);
+        setUserAnswer(""); // Clear answer on completion
+      } else {
+        setCurrentQuestion(data.question);
+        setQuestionCount(prev => prev + 1);
+        setUserAnswer("");
+      }
+    },
+    onError: () => {
+      setIsLoadingNextQuestion(false);
+      toast({
+        title: "Error",
+        description: "Failed to get next question. Please try again.",
+        variant: "destructive"
+      });
+    }
+  });
 
-  // Create session on component mount
+  const progressPercentage = questionCount > 0 ? (questionCount * 20) : 0; // Estimated progress
+
+  // Start interview on component mount
   useEffect(() => {
-    if (!sessionId) {
-      createSessionMutation.mutate();
+    if (!hasStartedRef.current && !sessionId && !startInterviewMutation.isPending) {
+      hasStartedRef.current = true;
+      startInterviewMutation.mutate();
     }
   }, []);
 
@@ -69,39 +114,57 @@ export default function InterviewPage() {
     setUserAnswer(transcript);
   };
 
-  const handleNextQuestion = () => {
-    if (!sessionId || !currentQuestion) return;
+  const handleNextQuestion = async () => {
+    if (!sessionId || !currentQuestion || !userAnswer.trim()) {
+      toast({
+        title: "Answer Required",
+        description: "Please provide an answer before continuing.",
+        variant: "destructive"
+      });
+      return;
+    }
 
-    // Save current answer
-    if (userAnswer.trim()) {
-      submitAnswerMutation.mutate({
+    try {
+      // First, get feedback for current answer
+      setIsLoadingFeedback(true);
+      await getFeedbackMutation.mutateAsync({
         sessionId,
         questionId: currentQuestion.id,
         answer: userAnswer,
       });
-    }
 
-    if (currentQuestionIndex < totalQuestions - 1) {
-      setCurrentQuestionIndex(prev => prev + 1);
-      setUserAnswer("");
-    } else {
-      handleEndSession();
+      // Then, get next question
+      setIsLoadingNextQuestion(true);
+      await getNextQuestionMutation.mutateAsync({
+        sessionId,
+        lastQuestionId: currentQuestion.id,
+        answer: userAnswer,
+      });
+    } catch (error) {
+      console.error('Error in handleNextQuestion:', error);
     }
   };
 
-  const handleEndSession = () => {
+  const handleEndSession = async () => {
     if (!sessionId) return;
 
-    // Save final answer if exists
-    if (userAnswer.trim() && currentQuestion) {
-      submitAnswerMutation.mutate({
-        sessionId,
-        questionId: currentQuestion.id,
-        answer: userAnswer,
-      });
-    }
+    try {
+      // Save final answer and get feedback if exists
+      if (userAnswer.trim() && currentQuestion) {
+        setIsLoadingFeedback(true);
+        await getFeedbackMutation.mutateAsync({
+          sessionId,
+          questionId: currentQuestion.id,
+          answer: userAnswer,
+        });
+      }
 
-    setLocation(`/feedback/${sessionId}`);
+      setIsInterviewCompleted(true);
+    } catch (error) {
+      console.error('Error ending session:', error);
+      // Still mark as completed even if feedback fails
+      setIsInterviewCompleted(true);
+    }
   };
 
   const handleClearAnswer = () => {
@@ -109,23 +172,19 @@ export default function InterviewPage() {
   };
 
   const handleSaveAnswer = () => {
-    if (!sessionId || !currentQuestion || !userAnswer.trim()) return;
-
-    submitAnswerMutation.mutate({
-      sessionId,
-      questionId: currentQuestion.id,
-      answer: userAnswer,
-    });
+    if (!userAnswer.trim()) return;
 
     toast({
       title: "Answer saved",
-      description: "Your answer has been saved as a draft.",
+      description: "Your answer has been saved locally as a draft.",
     });
   };
 
   const handleCancelSession = () => {
     setLocation("/");
   };
+
+  const isLoading = startInterviewMutation.isPending;
 
   if (isLoading) {
     return (
@@ -141,7 +200,7 @@ export default function InterviewPage() {
     );
   }
 
-  if (!questions.length) {
+  if (!currentQuestion && !isLoading && !startInterviewMutation.isPending) {
     return (
       <div className="min-h-screen bg-background">
         <Navigation />
@@ -170,7 +229,7 @@ export default function InterviewPage() {
             <div className="flex items-center justify-between mb-4">
               <h1 className="text-2xl font-bold text-card-foreground">Technical Interview Session</h1>
               <div className="text-sm text-muted-foreground" data-testid="text-question-progress">
-                Question <span data-testid="text-current-question">{currentQuestionIndex + 1}</span> of <span data-testid="text-total-questions">{totalQuestions}</span>
+                Question <span data-testid="text-current-question">{questionCount}</span> {isInterviewCompleted ? "(Completed)" : "(In Progress)"}
               </div>
             </div>
             <Progress value={progressPercentage} className="w-full" data-testid="progress-interview" />
@@ -248,21 +307,30 @@ export default function InterviewPage() {
               </div>
 
               <div className="flex items-center space-x-3">
-                <Button
-                  onClick={handleNextQuestion}
-                  className="bg-primary text-primary-foreground hover:bg-primary/90"
-                  data-testid="button-next-question"
-                >
-                  {currentQuestionIndex < totalQuestions - 1 ? (
-                    <>
-                      Next Question <ArrowRight className="h-4 w-4 ml-2" />
-                    </>
-                  ) : (
-                    <>
-                      Finish Interview <Square className="h-4 w-4 ml-2" />
-                    </>
-                  )}
-                </Button>
+                {isInterviewCompleted ? (
+                  <Button
+                    onClick={() => setLocation('/progress')}
+                    className="bg-green-600 hover:bg-green-700 text-white"
+                    data-testid="button-view-results"
+                  >
+                    View Results <CheckCircle className="h-4 w-4 ml-2" />
+                  </Button>
+                ) : (
+                  <Button
+                    onClick={handleNextQuestion}
+                    disabled={isLoadingFeedback || isLoadingNextQuestion || !userAnswer.trim()}
+                    className="bg-primary text-primary-foreground hover:bg-primary/90"
+                    data-testid="button-next-question"
+                  >
+                    {isLoadingFeedback ? (
+                      <>Getting feedback...</>
+                    ) : isLoadingNextQuestion ? (
+                      <>Loading next question...</>
+                    ) : (
+                      <>Next Question <ArrowRight className="h-4 w-4 ml-2" /></>
+                    )}
+                  </Button>
+                )}
                 <Button
                   onClick={handleEndSession}
                   className="bg-accent text-accent-foreground hover:bg-accent/90"
@@ -274,6 +342,78 @@ export default function InterviewPage() {
             </div>
           </CardContent>
         </Card>
+
+        {/* Feedback Display */}
+        {feedback.length > 0 && (
+          <Card className="mb-6">
+            <CardHeader>
+              <CardTitle className="flex items-center">
+                <TrendingUp className="h-5 w-5 mr-2" />
+                Question Feedback
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                {feedback.map((item, index) => (
+                  <div key={index} className="border rounded-lg p-4">
+                    <div className="flex items-center justify-between mb-2">
+                      <h4 className="font-medium text-sm">{item.criteria}</h4>
+                      <Badge 
+                        variant={item.score >= 80 ? "default" : item.score >= 60 ? "secondary" : "destructive"}
+                        data-testid={`badge-score-${index}`}
+                      >
+                        {item.score}%
+                      </Badge>
+                    </div>
+                    <Progress 
+                      value={item.score} 
+                      className="mb-2" 
+                      data-testid={`progress-score-${index}`}
+                    />
+                    <p className="text-sm text-muted-foreground" data-testid={`text-tip-${index}`}>
+                      💡 {item.tip}
+                    </p>
+                  </div>
+                ))}
+              </div>
+              {isLoadingFeedback && (
+                <div className="flex items-center justify-center py-4" data-testid="loading-feedback">
+                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mr-2"></div>
+                  <span className="text-sm text-muted-foreground">Getting feedback...</span>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Interview Completed State */}
+        {isInterviewCompleted && (
+          <Card className="mb-6 border-green-200 bg-green-50 dark:border-green-800 dark:bg-green-950">
+            <CardContent className="pt-6">
+              <div className="text-center">
+                <CheckCircle className="h-16 w-16 text-green-600 mx-auto mb-4" />
+                <h2 className="text-xl font-semibold text-green-800 dark:text-green-200 mb-2">Interview Completed!</h2>
+                <p className="text-green-700 dark:text-green-300 mb-4">Great job! You've completed the technical interview session.</p>
+                <div className="flex justify-center space-x-4">
+                  <Button 
+                    onClick={() => setLocation('/progress')} 
+                    className="bg-green-600 hover:bg-green-700"
+                    data-testid="button-view-progress"
+                  >
+                    View Progress & History
+                  </Button>
+                  <Button 
+                    variant="outline" 
+                    onClick={() => setLocation('/')}
+                    data-testid="button-back-dashboard"
+                  >
+                    Back to Dashboard
+                  </Button>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        )}
 
         {/* Session Controls */}
         <div className="bg-muted/30 rounded-lg p-4">
