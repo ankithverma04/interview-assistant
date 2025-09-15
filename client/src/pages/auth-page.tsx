@@ -113,7 +113,7 @@ export default function AuthPage() {
             <CardHeader className="text-center">
               <Brain className="text-primary h-12 w-12 mx-auto mb-4" />
               <CardTitle className="text-3xl font-bold">Create Account</CardTitle>
-              <CardDescription>Join TechInterview AI to start your journey</CardDescription>
+              <CardDescription>Join Interview Assistant to start your journey</CardDescription>
             </CardHeader>
             <CardContent>
               <Form {...signUpForm}>
