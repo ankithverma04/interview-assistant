@@ -1,48 +1,78 @@
 import { apiRequest } from "./queryClient";
 
-export interface QuestionResponse {
-  questions: Array<{
+export interface StartInterviewResponse {
+  sessionId: string;
+  question: {
     id: string;
     text: string;
     category: string;
     difficulty: string;
-  }>;
+  };
+}
+
+export interface NextQuestionResponse {
+  question: {
+    id: string;
+    text: string;
+    category: string;
+    difficulty: string;
+  } | null;
+  isCompleted: boolean;
 }
 
 export interface FeedbackResponse {
-  overallScore: number;
-  feedback: Array<{
-    criteria: string;
-    score: number;
-    tip: string;
-  }>;
+  criteria: string;
+  score: number;
+  tip: string;
 }
 
 export interface ProgressResponse {
   sessions: Array<{
+    id: string;
     date: string;
     score: number;
+    status: string;
   }>;
+  averageScore: number;
+  totalSessions: number;
   strengths: string[];
   weaknesses: string[];
 }
 
 export const api = {
-  getQuestions: async (): Promise<QuestionResponse> => {
-    const res = await apiRequest("GET", "/api/connect/questions");
+  // Start interview - gets first question and creates session
+  startInterview: async (): Promise<StartInterviewResponse> => {
+    const res = await apiRequest("POST", "/api/connect/questions");
     return res.json();
   },
 
-  submitFeedback: async (sessionId: string): Promise<FeedbackResponse> => {
-    const res = await apiRequest("POST", "/api/connect/feedback", { sessionId });
+  // Get next question based on last response
+  getNextQuestion: async (sessionId: string, lastQuestionId: string, answer: string): Promise<NextQuestionResponse> => {
+    const res = await apiRequest("POST", "/api/connect/next", { 
+      sessionId, 
+      lastQuestionId, 
+      answer 
+    });
     return res.json();
   },
 
+  // Get feedback for specific response
+  getFeedback: async (sessionId: string, questionId: string, answer: string): Promise<FeedbackResponse> => {
+    const res = await apiRequest("POST", "/api/connect/feedback", { 
+      sessionId, 
+      questionId, 
+      answer 
+    });
+    return res.json();
+  },
+
+  // Get progress and session history
   getProgress: async (): Promise<ProgressResponse> => {
     const res = await apiRequest("GET", "/api/connect/progress");
     return res.json();
   },
 
+  // Legacy methods for backwards compatibility
   createSession: async () => {
     const res = await apiRequest("POST", "/api/sessions");
     return res.json();
@@ -54,6 +84,12 @@ export const api = {
       answer,
       voiceRecordingUrl
     });
+    return res.json();
+  },
+
+  // Final feedback for completed session
+  submitFeedback: async (sessionId: string): Promise<{ overallScore: number; feedback: FeedbackResponse[] }> => {
+    const res = await apiRequest("POST", "/api/connect/feedback", { sessionId });
     return res.json();
   },
 

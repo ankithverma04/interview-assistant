@@ -22,12 +22,6 @@ export default function AuthPage() {
   const [registrationEmail, setRegistrationEmail] = useState("");
   const { toast } = useToast();
 
-  // Redirect if already authenticated
-  if (user) {
-    setLocation("/");
-    return null;
-  }
-
   const signInForm = useForm<LoginData>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
@@ -52,6 +46,12 @@ export default function AuthPage() {
       code: "",
     },
   });
+
+  // Redirect if already authenticated
+  if (user) {
+    setLocation("/dashboard");
+    return null;
+  }
 
   const onSignIn = async (data: LoginData) => {
     loginMutation.mutate(data);
@@ -78,7 +78,7 @@ export default function AuthPage() {
         title: "Email verified",
         description: "Your account has been verified successfully.",
       });
-      setLocation("/");
+      setLocation("/dashboard");
     } catch (error) {
       toast({
         title: "Verification failed",
