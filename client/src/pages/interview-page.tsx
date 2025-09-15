@@ -208,7 +208,7 @@ export default function InterviewPage() {
           <Card className="max-w-md">
             <CardContent className="pt-6 text-center">
               <p className="text-muted-foreground mb-4">No questions available. Please try again later.</p>
-              <Button onClick={() => setLocation("/")} data-testid="button-back-dashboard">
+              <Button onClick={() => setLocation("/dashboard")} data-testid="button-back-dashboard">
                 Back to Dashboard
               </Button>
             </CardContent>
@@ -404,7 +404,7 @@ export default function InterviewPage() {
                   </Button>
                   <Button 
                     variant="outline" 
-                    onClick={() => setLocation('/')}
+                    onClick={() => setLocation('/dashboard')}
                     data-testid="button-back-dashboard"
                   >
                     Back to Dashboard

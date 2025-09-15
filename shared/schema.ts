@@ -149,6 +149,10 @@ export const registerSchema = z.object({
   username: z.string().min(3),
   email: z.string().email(),
   password: z.string().min(6),
+  confirmPassword: z.string().min(6),
+}).refine(data => data.password === data.confirmPassword, {
+  message: "Passwords don't match",
+  path: ["confirmPassword"],
 });
 
 export const verifyOtpSchema = z.object({
