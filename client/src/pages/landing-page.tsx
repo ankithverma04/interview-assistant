@@ -10,7 +10,7 @@ export default function LandingPage() {
       <nav className="flex items-center justify-between p-6 lg:px-8">
         <div className="flex items-center space-x-2">
           <Brain className="h-8 w-8 text-primary" />
-          <span className="text-xl font-bold">TechInterview AI</span>
+          <span className="text-xl font-bold">Interview Assistant</span>
         </div>
         <div className="flex items-center space-x-4">
           <Link href="/auth">
