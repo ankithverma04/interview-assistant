@@ -127,7 +127,7 @@ export default function AuthPage() {
                         <FormControl>
                           <Input 
                             type="email" 
-                            placeholder="you@example.com" 
+                            placeholder="Enter your email here" 
                             {...field}
                             data-testid="input-email"
                           />
@@ -145,7 +145,7 @@ export default function AuthPage() {
                         <FormControl>
                           <Input 
                             type="text" 
-                            placeholder="johndoe" 
+                            placeholder="Your username" 
                             {...field}
                             data-testid="input-username"
                           />
@@ -163,7 +163,7 @@ export default function AuthPage() {
                         <FormControl>
                           <Input 
                             type="password" 
-                            placeholder="••••••••" 
+                            placeholder="Enter your password here" 
                             {...field}
                             data-testid="input-password"
                           />
@@ -181,7 +181,7 @@ export default function AuthPage() {
                         <FormControl>
                           <Input 
                             type="password" 
-                            placeholder="••••••••" 
+                            placeholder="Re enter your password here" 
                             {...field}
                             data-testid="input-confirm-password"
                           />
@@ -237,7 +237,7 @@ export default function AuthPage() {
                           <Input 
                             type="text" 
                             maxLength={6}
-                            placeholder="000000" 
+                            placeholder="Enter the 6-digit code" 
                             {...field}
                             className="text-center text-2xl tracking-widest font-mono"
                             data-testid="input-otp"
@@ -292,7 +292,7 @@ export default function AuthPage() {
                         <FormControl>
                           <Input 
                             type="email" 
-                            placeholder="you@example.com" 
+                            placeholder="Enter your email here" 
                             {...field}
                             data-testid="input-email"
                           />
@@ -310,7 +310,7 @@ export default function AuthPage() {
                         <FormControl>
                           <Input 
                             type="password" 
-                            placeholder="••••••••" 
+                            placeholder="Enter Password" 
                             {...field}
                             data-testid="input-signin-password"
                           />

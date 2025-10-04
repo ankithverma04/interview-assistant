@@ -142,14 +142,14 @@ export type InsertFeedback = z.infer<typeof insertFeedbackSchema>;
 // Auth schemas
 export const loginSchema = z.object({
   email: z.string().email(),
-  password: z.string().min(6),
+  password: z.string().min(8),
 });
 
 export const registerSchema = z.object({
   username: z.string().min(3),
   email: z.string().email(),
-  password: z.string().min(6),
-  confirmPassword: z.string().min(6),
+  password: z.string().min(8),
+  confirmPassword: z.string().min(8),
 }).refine(data => data.password === data.confirmPassword, {
   message: "Passwords don't match",
   path: ["confirmPassword"],
