@@ -29,7 +29,7 @@ export function Navigation() {
               <span className="text-xl font-bold text-foreground">Interview Assistant</span>
             </div>
             <div className="hidden md:ml-10 md:flex md:space-x-8">
-              <Link href="/">
+              <Link href="/dashboard">
                 <a 
                   className={`px-1 pt-1 pb-4 text-sm font-medium border-b-2 transition-colors ${
                     isActive("/") 
