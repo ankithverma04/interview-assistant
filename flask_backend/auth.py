@@ -2,6 +2,7 @@ from flask import Blueprint, request, jsonify
 from flask_login import login_user, logout_user, current_user, login_required
 from werkzeug.security import generate_password_hash, check_password_hash
 from models import db, User, OtpCode
+from services import send_otp_email
 from datetime import datetime, timedelta
 import random
 
@@ -43,8 +44,8 @@ def register():
     db.session.add(otp)
     db.session.commit()
     
-    # TODO: Send OTP email (using Flask-Mail)
-    print(f"OTP for {new_user.email}: {code}")
+    # Send OTP email
+    send_otp_email(new_user.email, code)
     
     return jsonify({
         'message': 'Registration successful. Please verify your email.',
@@ -144,7 +145,7 @@ def resend_otp():
     db.session.add(otp)
     db.session.commit()
     
-    # TODO: Send OTP email
-    print(f"New OTP for {email}: {code}")
+    # Send OTP email
+    send_otp_email(email, code)
     
     return jsonify({'message': 'OTP resent successfully'}), 200
