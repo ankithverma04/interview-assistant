@@ -22,6 +22,10 @@ app.config['SQLALCHEMY_ENGINE_OPTIONS'] = {
 db.init_app(app)
 CORS(app, supports_credentials=True, origins=['http://localhost:5000', 'http://0.0.0.0:5000'])
 
+# Initialize mail service
+from services import init_mail
+init_mail(app)
+
 # Flask-Login setup
 login_manager = LoginManager()
 login_manager.init_app(app)
